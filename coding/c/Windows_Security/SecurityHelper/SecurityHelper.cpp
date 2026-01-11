@@ -3,6 +3,7 @@
 
 #include "pch.h"
 #include "SecurityHelper.h"
+#include <vector>
 
 // function to convert Sid to String
 std::wstring SidToString(const PSID sid)
@@ -33,6 +34,13 @@ std::wstring SidToUserName(const PSID sid) {
 	if (::LookupAccountSid(nullptr, sid, name, &lname, domain, &ldomain, &use))
 		return std::wstring(domain) + L"\\" + name;
 
+	if (::GetLastError() == ERROR_INSUFFICIENT_BUFFER) {
+		std::vector<WCHAR> vName(lname);
+		std::vector<WCHAR> vDomain(ldomain);
+		if (::LookupAccountSid(nullptr, sid, vName.data(), &lname, vDomain.data(), &ldomain, &use))
+			return std::wstring(vDomain.data()) + L"\\" + std::wstring(vName.data());
+	}
+
 	return L"";
 }
 
@@ -41,6 +49,12 @@ std::wstring PrivilegeToString(LUID& luid) {
 	DWORD len = _countof(name);
 	if (::LookupPrivilegeName(nullptr, &luid, name, &len))
 		return name;
+
+	if (::GetLastError() == ERROR_INSUFFICIENT_BUFFER) {
+		std::vector<WCHAR> vName(len);
+		if (::LookupPrivilegeName(nullptr, &luid, vName.data(), &len))
+			return vName.data();
+	}
 	return L"";
 }
 
