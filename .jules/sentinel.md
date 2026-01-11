@@ -1,0 +1,4 @@
+## 2025-10-31 - Handling Variable-Length Buffers in Windows API
+**Vulnerability:** Fixed-size stack buffers (e.g., `WCHAR name[64]`) in Windows API wrappers (`LookupAccountSid`, `LookupPrivilegeName`) can cause functions to fail (DoS) or behave incorrectly when encountering unexpectedly long data (e.g., long domain names or custom privileges), returning `ERROR_INSUFFICIENT_BUFFER`.
+**Learning:** Windows APIs often return `ERROR_INSUFFICIENT_BUFFER` and update the size parameters with the required size. Code must handle this case to be robust and secure against data-driven failures.
+**Prevention:** Use a hybrid approach: try with a small stack buffer for performance, and if `GetLastError() == ERROR_INSUFFICIENT_BUFFER`, fall back to dynamic allocation (e.g., `std::vector`) using the returned size requirements.
