@@ -24,9 +24,14 @@ int wmain(int argc, wchar_t* argv[])
     STARTUPINFO si = { sizeof(si) };
     PROCESS_INFORMATION pi;
 
-    if (!::CreateProcessWithLogonW(username, domain, password,
+    BOOL success = ::CreateProcessWithLogonW(username, domain, password,
         LOGON_WITH_PROFILE, nullptr, argv[2], 0, nullptr, nullptr,
-        &si, &pi)) {
+        &si, &pi);
+
+    // Securely clear the password from memory
+    ::SecureZeroMemory(password, sizeof(password));
+
+    if (!success) {
             printf("Error launching process (%u)\n", ::GetLastError());
             return 1;
     }
