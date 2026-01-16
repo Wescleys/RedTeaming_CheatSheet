@@ -27,10 +27,12 @@ int wmain(int argc, wchar_t* argv[])
     if (!::CreateProcessWithLogonW(username, domain, password,
         LOGON_WITH_PROFILE, nullptr, argv[2], 0, nullptr, nullptr,
         &si, &pi)) {
+            SecureZeroMemory(password, sizeof(password));
             printf("Error launching process (%u)\n", ::GetLastError());
             return 1;
     }
 
+    SecureZeroMemory(password, sizeof(password));
     printf("Launched process %u\n", pi.dwProcessId);
 
     ::CloseHandle(pi.hProcess);
