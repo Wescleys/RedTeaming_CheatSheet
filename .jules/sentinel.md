@@ -1,0 +1,4 @@
+## 2026-01-30 - Secure Input Handling in Windows Console
+**Vulnerability:** User password input was echoed to the console, exposing it to shoulder surfing, and the password buffer remained in memory after use, risking exposure in memory dumps.
+**Learning:** Standard console input defaults to echoing characters. Windows applications handling sensitive data must explicitly disable `ENABLE_ECHO_INPUT`. Furthermore, sensitive buffers must be securely cleared using `SecureZeroMemory` to prevent data leakage, as standard `memset` might be optimized away by the compiler if the memory is not accessed afterwards.
+**Prevention:** Use `GetConsoleMode`/`SetConsoleMode` to disable echo before reading secrets. Use `SecureZeroMemory` to clear sensitive buffers immediately after they are no longer needed.
