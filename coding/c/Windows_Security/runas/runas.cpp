@@ -9,8 +9,17 @@ int wmain(int argc, wchar_t* argv[])
     }
 
     printf("Password: ");
-    WCHAR password[64];
+
+    HANDLE hStdin = ::GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode = 0;
+    ::GetConsoleMode(hStdin, &mode);
+    ::SetConsoleMode(hStdin, mode & (~ENABLE_ECHO_INPUT));
+
+    WCHAR password[256];
     _getws_s(password);
+
+    ::SetConsoleMode(hStdin, mode);
+    printf("\n");
 
     PCWSTR domain = L".";
     PCWSTR username = argv[1];
@@ -35,5 +44,7 @@ int wmain(int argc, wchar_t* argv[])
 
     ::CloseHandle(pi.hProcess);
     ::CloseHandle(pi.hThread);
+
+    SecureZeroMemory(password, sizeof(password));
     return 0;
 }
