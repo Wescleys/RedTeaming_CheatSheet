@@ -9,8 +9,17 @@ int wmain(int argc, wchar_t* argv[])
     }
 
     printf("Password: ");
+
+    HANDLE hStdin = ::GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode = 0;
+    ::GetConsoleMode(hStdin, &mode);
+    ::SetConsoleMode(hStdin, mode & ~ENABLE_ECHO_INPUT);
+
     WCHAR password[64];
     _getws_s(password);
+
+    ::SetConsoleMode(hStdin, mode);
+    printf("\n");
 
     PCWSTR domain = L".";
     PCWSTR username = argv[1];
@@ -27,10 +36,12 @@ int wmain(int argc, wchar_t* argv[])
     if (!::CreateProcessWithLogonW(username, domain, password,
         LOGON_WITH_PROFILE, nullptr, argv[2], 0, nullptr, nullptr,
         &si, &pi)) {
+            SecureZeroMemory(password, sizeof(password));
             printf("Error launching process (%u)\n", ::GetLastError());
             return 1;
     }
 
+    SecureZeroMemory(password, sizeof(password));
     printf("Launched process %u\n", pi.dwProcessId);
 
     ::CloseHandle(pi.hProcess);
